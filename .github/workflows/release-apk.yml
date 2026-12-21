@@ -154,6 +154,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build Desktop PC Package (${{ matrix.platform }})
+        shell: bash
         run: |
           cd desktop-pc
           gradle packageDistributionForCurrentOS || gradle build
