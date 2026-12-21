@@ -1,6 +1,8 @@
 name: Multi-Platform Release (Android & PC Desktop)
 
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       tag:
@@ -74,6 +76,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Validate and prepare Firebase signing configuration
+        if: github.event_name != 'pull_request'
         env:
           FIREBASE_CONFIG_JSON_BASE64: ${{ secrets.FIREBASE_CONFIG_JSON_BASE64 }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -91,6 +94,7 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/edam-release.jks"
 
       - name: Build and verify signed Android APK
+        if: github.event_name != 'pull_request'
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/edam-release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -120,6 +124,7 @@ jobs:
           git push origin HEAD:${{ github.ref_name }} || echo "Push skipped or not on branch"
 
       - name: Upload Android APK Artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: edam-android-apk
@@ -154,6 +159,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build Desktop PC Package (${{ matrix.platform }})
+        shell: bash
         run: |
           cd desktop-pc
           gradle packageDistributionForCurrentOS || gradle build
@@ -169,6 +175,7 @@ jobs:
           if-no-files-found: warn
 
   publish-release:
+    if: github.event_name != 'pull_request'
     needs: [read-config, build-android]
     runs-on: ubuntu-latest
     steps:
