@@ -1,6 +1,8 @@
 name: Multi-Platform Release (Android & PC Desktop)
 
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       tag:
@@ -170,6 +172,7 @@ jobs:
           if-no-files-found: warn
 
   publish-release:
+    if: github.event_name != 'pull_request'
     needs: [read-config, build-android]
     runs-on: ubuntu-latest
     steps:
